@@ -44,7 +44,7 @@ The plugin previously used 8 separate database models (SiteDocument, DeviceDocum
 * **URL paths changed:** All web UI paths have changed from model-specific paths (e.g. `/plugins/documents/site-document/`) to a single path: `/plugins/documents/documents/`. Any bookmarks or external links will need updating.
 * **Permissions renamed:** Model-specific permissions (e.g. `view_sitedocument`, `add_devicedocument`) are replaced with unified permissions: `view_document`, `add_document`, `change_document`, `delete_document`. Permission assignments will need updating.
 * **FIELD_CHOICES key changed:** The per-model `DocTypeChoices` keys (e.g. `DocTypeChoices.site`, `DocTypeChoices.device`) are replaced with a single key: `DocTypeChoices.document`. See the configuration section below for the new approach to custom document types.
-* **Configuration simplified:** The 16 per-model settings (`enable_site_documents`, `site_documents_location`, etc.) have been removed. They are replaced by a single `documents_location` setting. The documents panel now always appears on supported model detail pages. Custom document types are now configured via `custom_doc_types` instead of `FIELD_CHOICES`.
+* **Configuration simplified:** The 16 per-model settings (`enable_site_documents`, `site_documents_location`, etc.) have been removed. They are replaced by a single `documents_location` setting. An empty list resolved from `allowed_doc_types` hides the documents panel for the corresponding model. Custom document types are now configured via `custom_doc_types` instead of `FIELD_CHOICES`.
 
 ### Upgrade procedure
 
@@ -140,7 +140,7 @@ PLUGINS_CONFIG = {
 }
 ```
 
-Custom types appear alongside the built-in types in all dropdowns and filters. Available colors: green, purple, orange, indigo, yellow, pink, blue, red, gray, teal, cyan, white, black.
+Custom types with unique values are added to the built-in choices, and the document form applies any configured per-model restrictions. Available colors: green, purple, orange, indigo, yellow, pink, blue, red, gray, teal, cyan, white, black.
 
 The built-in document types are: diagram, floorplan, purchaseorder, quote, wirelessmodel, manual, supportcontract, circuitcontract, contract, msa, kmz, other.
 

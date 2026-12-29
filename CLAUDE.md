@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+@AGENTS.md
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What This Is
@@ -42,9 +44,9 @@ The plugin follows NetBox's plugin conventions. All code lives in `netbox_docume
 
 **Core model** (`models.py`): Single `Document` model with GenericForeignKey (`content_type` + `object_id`). `DocTypeChoices` is built dynamically at import time from built-in types + user-configured `custom_doc_types`. The `get_allowed_doc_types()` helper resolves per-model type filtering from plugin settings.
 
-**How documents appear on object pages** (`template_content.py`): A factory function creates a `PluginTemplateExtension` class for each supported model (Site, Device, Circuit, etc.). Each extension renders `document_include.html` on the object's detail page. The panel placement (left/right) is controlled by the `documents_location` setting.
+**How documents appear on object pages** (`template_content.py`): A factory function creates a `PluginTemplateExtension` class for each supported model (Site, Device, Circuit, etc.). The extension renders `document_include.html` on the object's detail page unless `allowed_doc_types` resolves to an empty list for the model. The panel placement (left/right) is controlled by the `documents_location` setting.
 
-**How documents are created**: Documents are always added from an object's detail page, never from a standalone form. The "Add Document" link passes `?content_type=X&object_id=Y` as URL params. The view's `alter_object()` method reads these params and sets them on the instance before the form renders. The form itself (`forms.py`) only contains document-specific fields (name, file/URL, type, comments, tags) -- not the object association.
+**How documents are created**: In the web UI, start from the object's detail page. The "Attach a document" link passes `content_type` and `object_id` as URL params. The view's `alter_object()` method reads these params and sets them on the instance before the form renders. The form itself (`forms.py`) only contains document-specific fields (name, file/URL, type, comments, tags) -- not the object association. The REST API accepts the association in the request body.
 
 **API** (`api/`): Single `DocumentViewSet` at `/api/plugins/netbox-documents/documents/`. Uses `ContentTypeField` for the `content_type` field and accepts `object_id` as an integer.
 
